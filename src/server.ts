@@ -1,11 +1,11 @@
-
-
+import "reflect-metadata";
 import dotenv from 'dotenv';
 import http from 'http';
 import express, { json, urlencoded } from 'express';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import { connectDB } from './infrastructure/db/mongoConnection';
+import Routes from './presentation/express/routes/routes'
 
 dotenv.config();
 
@@ -24,7 +24,7 @@ app.use(cors({
 app.use(json());
 app.use(urlencoded({ extended: true }));
 
-app.use("/api/auth", authRoutes);
+app.use("/api", Routes);
 
 const startServer = async () => {
     try {
