@@ -1,0 +1,44 @@
+
+
+import dotenv from 'dotenv';
+import http from 'http';
+import express, { json, urlencoded } from 'express';
+import cookieParser from 'cookie-parser';
+import cors from 'cors';
+import { connectDB } from './infrastructure/db/mongoConnection';
+
+dotenv.config();
+
+const PORT = process.env.PORT || 3000;
+
+const app = express();
+
+app.use(cookieParser());
+app.use(cors({
+    origin: [
+        'http://localhost:5173',
+        'https://moviemania.online'
+    ],
+    credentials: true
+}));
+app.use(json());
+app.use(urlencoded({ extended: true }));
+
+app.use("/api/auth", authRoutes);
+
+const startServer = async () => {
+    try {
+        await connectDB();
+
+        const server = http.createServer(app);
+
+        server.listen(PORT, () => {
+            console.log(`Server is running on port ${PORT}`);
+        });
+    } catch (error) {
+        console.error('Failed to start server:', error);
+        process.exit(1);
+    }
+};
+
+void startServer();
