@@ -6,6 +6,5 @@ export interface IMovieController {
   addFavorite(httpRequest: IHttpRequest): Promise<IHttpResponse>;
   removeFavorite(httpRequest: IHttpRequest): Promise<IHttpResponse>;
   getFavorites(httpRequest: IHttpRequest): Promise<IHttpResponse>;
-  checkFavorite(httpRequest: IHttpRequest): Promise<IHttpResponse>;
 }
 

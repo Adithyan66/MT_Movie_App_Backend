@@ -10,7 +10,6 @@ import {
   IAddFavoriteUseCase,
   IRemoveFavoriteUseCase,
   IGetFavoritesUseCase,
-  ICheckFavoriteUseCase,
 } from "../../../application/interfaces/IFavoriteUseCase";
 
 @injectable()
@@ -20,26 +19,35 @@ export class MovieController implements IMovieController {
     @inject("IAddFavoriteUseCase") private _addFavoriteUseCase: IAddFavoriteUseCase,
     @inject("IRemoveFavoriteUseCase") private _removeFavoriteUseCase: IRemoveFavoriteUseCase,
     @inject("IGetFavoritesUseCase") private _getFavoritesUseCase: IGetFavoritesUseCase,
-    @inject("ICheckFavoriteUseCase") private _checkFavoriteUseCase: ICheckFavoriteUseCase
   ) {}
 
   searchMovies = async (httpRequest: IHttpRequest) => {
     const userId = httpRequest.user || undefined;
     const sessionId = httpRequest.sessionId || undefined;
-    const { query, year, type } = httpRequest.query as {
+    const { query, year, type, page } = httpRequest.query as {
       query?: string;
       year?: string;
       type?: string;
+      page?: string;
     };
 
     if (!query) {
       throw new BadRequestError("Query parameter is required");
     }
 
-    const { movies } = await this._moviesListUsecase.execute(userId, sessionId, query, year, type);
+    const currentPage = page ? Number(page) : 1;
+
+    const { movies, pagination } = await this._moviesListUsecase.execute(
+      userId,
+      sessionId,
+      query,
+      year,
+      type,
+      currentPage
+    );
 
     return new HttpResponse(HTTP_STATUS.OK, {
-      ...buildResponse(true, "movies list fetched succesfully", { movies }),
+      ...buildResponse(true, "movies list fetched succesfully", { movies, pagination }),
     });
   };
 
@@ -96,32 +104,19 @@ export class MovieController implements IMovieController {
     }
 
     const identifier = userId || sessionId!;
-    const { favorites } = await this._getFavoritesUseCase.execute(identifier);
+    const { page, perPage } = httpRequest.query as {
+      page?: string;
+      perPage?: string;
+    };
+
+    const currentPage = page ? Number(page) : 1;
+    const limit = perPage ? Number(perPage) : undefined;
+
+    const { favorites, pagination } = await this._getFavoritesUseCase.execute(identifier, currentPage, limit);
 
     return new HttpResponse(HTTP_STATUS.OK, {
-      ...buildResponse(true, "Favorites fetched successfully", { favorites }),
+      ...buildResponse(true, "Favorites fetched successfully", { favorites, pagination }),
     });
   };
 
-  checkFavorite = async (httpRequest: IHttpRequest) => {
-    const userId = httpRequest.user;
-    const sessionId = httpRequest.sessionId;
-
-    if (!userId && !sessionId) {
-      throw new BadRequestError("Session ID is required");
-    }
-
-    const identifier = userId || sessionId!;
-    const { movieId } = httpRequest.query as { movieId?: string };
-
-    if (!movieId) {
-      throw new BadRequestError("movieId query parameter is required");
-    }
-
-    const { isFavorite } = await this._checkFavoriteUseCase.execute(identifier, movieId);
-
-    return new HttpResponse(HTTP_STATUS.OK, {
-      ...buildResponse(true, "Favorite status checked", { isFavorite }),
-    });
-  };
 }

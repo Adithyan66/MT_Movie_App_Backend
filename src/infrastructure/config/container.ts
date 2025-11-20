@@ -5,8 +5,6 @@ import { MoviesListUseCase } from "../../application/useCases/MoviesListUseCase"
 import {
   AddFavoriteUseCase,
   RemoveFavoriteUseCase,
-  GetFavoritesUseCase,
-  CheckFavoriteUseCase,
 } from "../../application/useCases/FavoriteUseCases";
 import { MergeFavoritesUseCase } from "../../application/useCases/MergeFavoritesUseCase";
 import { AuthController } from "../../presentation/http/controllers/authController";
@@ -16,6 +14,7 @@ import { AxiosHttpClient } from "../services/AxiosHttpClient";
 import { MongoUserRepository } from "../db/repository/MongoUserRepository";
 import { FileFavoriteRepository } from "../db/repository/FileFavoriteRepository";
 import { JwtService } from "../services/JwtService";
+import { GetFavoritesUseCase } from "../../application/useCases/GetFavoritesUseCase";
 
 container.registerSingleton("IHttpClient", AxiosHttpClient);
 container.registerSingleton("IOAuthService", OAuthService);
@@ -27,7 +26,6 @@ container.registerSingleton("IMoviesListUseCase", MoviesListUseCase);
 container.registerSingleton("IAddFavoriteUseCase", AddFavoriteUseCase);
 container.registerSingleton("IRemoveFavoriteUseCase", RemoveFavoriteUseCase);
 container.registerSingleton("IGetFavoritesUseCase", GetFavoritesUseCase);
-container.registerSingleton("ICheckFavoriteUseCase", CheckFavoriteUseCase);
 container.registerSingleton("IMergeFavoritesUseCase", MergeFavoritesUseCase);
 container.registerSingleton(AuthController);
 container.registerSingleton(MovieController);

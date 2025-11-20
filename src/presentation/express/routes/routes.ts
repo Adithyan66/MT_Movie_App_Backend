@@ -14,7 +14,6 @@ router.post("/google/callback", sessionMiddleware, expressAdapter(authController
 router.get("/movies/search", sessionMiddleware, authenticate, expressAdapter(movieController.searchMovies));
 router.post("/movies/favorites", sessionMiddleware, authenticate, expressAdapter(movieController.addFavorite));
 router.delete("/movies/favorites", sessionMiddleware, authenticate, expressAdapter(movieController.removeFavorite));
-router.get("/movie/favorites", sessionMiddleware, authenticate, expressAdapter(movieController.getFavorites));
-router.get("/movie/favorite/check", sessionMiddleware, authenticate, expressAdapter(movieController.checkFavorite));
+router.get("/movies/favorites", sessionMiddleware, authenticate, expressAdapter(movieController.getFavorites));
 
 export default router;
