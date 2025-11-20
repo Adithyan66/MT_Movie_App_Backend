@@ -6,18 +6,16 @@ import { buildResponse } from "../../../infrastructure/utils/responseBuilder";
 import { HTTP_STATUS } from "../../../shared/constants/httpStatus";
 import { BadRequestError } from "../../../application/errors/AppErrors";
 import { IGoogleOAuthUseCase } from "../../../application/interfaces/IAuthUsecases";
-
-
+import { IMergeFavoritesUseCase } from "../../../application/interfaces/IMergeFavoritesUseCase";
 
 @injectable()
 export class AuthController implements IAuthController {
-
     constructor(
-        @inject('IGoogleOAuthUseCase') private _googleOAuthUseCase: IGoogleOAuthUseCase
+        @inject('IGoogleOAuthUseCase') private _googleOAuthUseCase: IGoogleOAuthUseCase,
+        @inject('IMergeFavoritesUseCase') private _mergeFavoritesUseCase: IMergeFavoritesUseCase
     ) { }
 
     googleLogin = async (httpRequest: IHttpRequest) => {
-
         const { token } = httpRequest.body;
 
         if (!token) {
@@ -25,6 +23,15 @@ export class AuthController implements IAuthController {
         }
 
         const { user } = await this._googleOAuthUseCase.execute(token);
+
+        const sessionId = httpRequest.sessionId;
+        if (sessionId && user.id) {
+            try {
+                await this._mergeFavoritesUseCase.execute(user.id, sessionId);
+            } catch (error) {
+                console.error("Error merging favorites:", error);
+            }
+        }
 
         return new HttpResponse(HTTP_STATUS.OK, {
             ...buildResponse(true, 'User login successful', { user }),

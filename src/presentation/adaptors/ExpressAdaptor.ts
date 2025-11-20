@@ -5,10 +5,13 @@ import { NextFunction, Request, Response } from "express";
 import { IHttpRequest } from "../../presentation/http/interfaces/IHttpRequest";
 import { IHttpResponse } from "../../presentation/http/interfaces/IHttpResponse";
 
+interface SessionRequest extends Request {
+  sessionId?: string;
+}
 
 export const expressAdapter = (controllerMethod: (httpRequest: IHttpRequest) => Promise<IHttpResponse>) =>
 
-    async (req: Request, res: Response, next: NextFunction) => {
+    async (req: SessionRequest, res: Response, next: NextFunction) => {
 
         try {
             const httpRequest: IHttpRequest = {
@@ -17,7 +20,8 @@ export const expressAdapter = (controllerMethod: (httpRequest: IHttpRequest) => 
                 params: req.params,
                 query: req.query,
                 cookies: req.cookies,
-                user: req.user
+                user: req.user,
+                sessionId: req.sessionId
             };
 
             const httpResponse = await controllerMethod(httpRequest);

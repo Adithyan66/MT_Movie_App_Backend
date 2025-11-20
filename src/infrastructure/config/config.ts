@@ -18,5 +18,9 @@ export const config = {
         refreshSecret: process.env.JWT_REFRESH_SECRET!,
         expiresIn: process.env.JWT_EXPIRES_IN || '15m',
         refreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d'
+    },
+    omdb: {
+        apiKey: process.env.OMDB_API_KEY || '',
+        baseUrl: process.env.OMDB_BASE_URL || 'https://www.omdbapi.com'
     }
 }
